@@ -1,34 +1,49 @@
-from collections import Counter
+import java.util.HashMap;
+import java.util.Map;
 
-def minWindow(s: str, t: str) -> str:
-    if not s or not t or len(t) > len(s):
-        return ""
+class Solution {
+    public String minWindow(String s, String t) {
+        if (s == null || t == null || t.length() > s.length()) {
+            return "";
+        }
 
-    need = Counter(t)
-    required = len(need)
+        Map<Character, Integer> need = new HashMap<>();
+        for (char c : t.toCharArray()) {
+            need.put(c, need.getOrDefault(c, 0) + 1);
+        }
 
-    window = {}
-    formed = 0
-    left = 0
+        int required = need.size();
+        int formed = 0;
+        Map<Character, Integer> window = new HashMap<>();
 
-    best_len = float("inf")
-    best_range = (0, 0)
+        int left = 0;
+        int bestLen = Integer.MAX_VALUE;
+        int bestStart = 0;
 
-    for right, ch in enumerate(s):
-        window[ch] = window.get(ch, 0) + 1
-        if ch in need and window[ch] == need[ch]:
-            formed += 1
+        for (int right = 0; right < s.length(); right++) {
+            char ch = s.charAt(right);
+            window.put(ch, window.getOrDefault(ch, 0) + 1);
 
-        while left <= right and formed == required:
-            window_len = right - left + 1
-            if window_len < best_len:
-                best_len = window_len
-                best_range = (left, right)
+            if (need.containsKey(ch) && window.get(ch).intValue() == need.get(ch).intValue()) {
+                formed++;
+            }
 
-            out_ch = s[left]
-            window[out_ch] -= 1
-            if out_ch in need and window[out_ch] < need[out_ch]:
-                formed -= 1
-            left += 1
+            while (left <= right && formed == required) {
+                int windowLen = right - left + 1;
+                if (windowLen < bestLen) {
+                    bestLen = windowLen;
+                    bestStart = left;
+                }
 
-    return "" if best_len == float("inf") else s[best_range[0]:best_range[1] + 1]
+                char outCh = s.charAt(left);
+                window.put(outCh, window.get(outCh) - 1);
+                if (need.containsKey(outCh) && window.get(outCh) < need.get(outCh)) {
+                    formed--;
+                }
+                left++;
+            }
+        }
+
+        return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLen);
+    }
+}
